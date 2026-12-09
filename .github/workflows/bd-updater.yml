@@ -1,0 +1,29 @@
+name: BD updater
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"  # every Monday 11:00 UTC; skips every other week -> every 14 days
+  workflow_dispatch:       # "Run workflow" button for a manual run
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post comments
+        env:
+          # Stages 129-132 & 135, LC 4, products 150 & 152
+          SOLUO_LINK: "https://soluo.aiesec.org.eg/ams/deals/?stage=131&stage=135&stage=130&stage=129&stage=132&lc=4&product=152&product=150"
+          SOLUO_USERNAME: ${{ secrets.SOLUO_USERNAME }}
+          SOLUO_PASSWORD: ${{ secrets.SOLUO_PASSWORD }}
+        run: |
+          # cron has no "every 14 days", so run weekly and skip odd weeks (manual runs always go)
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ $(( $(date +%s) / 604800 % 2 )) -ne 0 ]; then
+            echo "Off week, skipping."
+            exit 0
+          fi
+          python soluo_comments.py
