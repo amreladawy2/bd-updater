@@ -87,7 +87,7 @@ class Site:
 def main():
     # GitHub Actions passes these as environment variables (from repository secrets)
     list_url = os.environ.get("SOLUO_LINK") or LINK or input("Deals list link: ").strip()
-    username = os.environ.get("SOLUO_USERNAME") or USERNAME or input("Username: ").strip()
+    username = (os.environ.get("SOLUO_USERNAME") or USERNAME or input("Username: ")).strip()
     password = os.environ.get("SOLUO_PASSWORD") or PASSWORD or getpass.getpass("Password: ")
 
     u = urllib.parse.urlsplit(list_url)
